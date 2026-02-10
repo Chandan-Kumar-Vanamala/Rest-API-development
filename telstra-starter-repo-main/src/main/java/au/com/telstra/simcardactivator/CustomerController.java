@@ -1,6 +1,6 @@
 package au.com.telstra.simcardactivator;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -9,17 +9,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/customer")
 public class CustomerController {
-    
-    @Autowired
-    public ActuatorClient actuatorClient;
+
+    private final ActuatorClient actuatorClient;
+
+    public CustomerController(ActuatorClient actuatorClient) {
+        this.actuatorClient = actuatorClient;
+    }
 
     @PostMapping
-    public String receiveCustomer(@RequestBody CustomerDTO customerDTO)
-    {
-        System.out.println("This is Customer service (the entry point) Received Customer"+customerDTO.getIccid());
+    public ResponseEntity<BooleanResponse> receiveCustomer(@RequestBody CustomerDTO customerDTO) {
+        System.out.println("This is Customer service (the entry point) Received Customer" + customerDTO.getIccid());
 
-        String response=actuatorClient.notify(customerDTO);
+        if (customerDTO.getIccid() == null || customerDTO.getIccid().isBlank()) {
+            return ResponseEntity.badRequest().body(new BooleanResponse(false));
+        }
 
-        return response;
+        return actuatorClient.notify(customerDTO);
     }
 }
